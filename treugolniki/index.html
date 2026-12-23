@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мастерская треугольников</title>
+<meta name="claude:search" content="Интерактивный сайт о треугольниках для уроков геометрии 7–9 классов, на казахском и русском языках с переключателем (үшбұрыштар). Живая доска с перетаскиванием вершин, медианами, высотами и окружностями, решение треугольника по шагам, шесть опытов с ползунками, тренажёр задач, генератор контрольных с ответами в Word и справочник теорем. Яркие жёлтые, синие и красные поля. Похоже на GeoGebra и калькулятор треугольника.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;700;800&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131f);--ink:light-dark(#15151a,#f4f2ea);--paper:light-dark(#ffffff,#171b2b);
+--hero:light-dark(#ffcb1f,#1d2a66);--soft:light-dark(#f3f1ea,#20263b);--rule:light-dark(#cfcabd,#454d6b);--mute:light-dark(#5a5850,#b4b8c9);
+--a:light-dark(#d62a1e,#ff7a6e);--b:light-dark(#1746c7,#86b0ff);--blue:light-dark(#1746c7,#17358f);--red:light-dark(#c9271c,#7d1d17);
+--med:light-dark(#7a2fc0,#cf9bff);--bis:light-dark(#b85300,#ffab57);--per:light-dark(#007582,#58d3de);--nin:light-dark(#a3216f,#ff8fcb);--grid:light-dark(#d9a800,#33438c);
+--ok:light-dark(#00695c,#6fe0cd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,legend,.big{font-family:Geologica,"Golos Text",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(28px,4vw,42px);font-weight:800}h3{font-size:19px;font-weight:700}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.head{display:grid;gap:10px;margin-bottom:28px}
+.y{background:var(--hero)}.bl{background:var(--blue);color:#fff}.rd{background:var(--red);color:#fff}
+header{background:var(--hero);padding:12px max(5vw,16px) 0;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:space-between;max-width:none}
+@media(min-width:1378px){header{padding-inline:calc(50vw - 620px)}}
+#lang{display:flex}#lang button+button{border-left:0;border-radius:0 4px 4px 0}#lang button:first-child{border-radius:4px 0 0 4px}
+nav{display:flex;gap:4px 22px;overflow-x:auto;align-items:center}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+button,.btn{font:600 15px/1.2 "Golos Text",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:4px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button.main,button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.main:hover{background:var(--b);border-color:var(--b)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}.bl :focus-visible,.rd :focus-visible{outline-color:#ffcb1f}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=search],select{font:16px "Golos Text",system-ui,sans-serif;min-height:44px;width:100%;padding:8px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink)}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--b);margin:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--b);flex:none;margin:0}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.va{color:var(--a);font-weight:600}.vb{color:var(--b);font-weight:600}.vc{font-weight:600}
+svg{display:block;width:100%}svg text{font-family:Geologica,"Golos Text",sans-serif}
+/* доска */
+#doska{padding-top:18px}
+.bo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+#presets{margin-top:12px}#board{height:clamp(330px,58vw,570px);user-select:none;-webkit-user-select:none}
+#board .h{cursor:grab;touch-action:none;outline:none}#board .h:active{cursor:grabbing}
+#board .h:focus-visible .ring{stroke:var(--b);stroke-width:4}
+.side{background:var(--paper);padding:20px;border-radius:6px}
+.side .big{font-size:23px;font-weight:700;min-height:2.2em}
+.side table{width:100%;border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums}
+.side td{padding:7px 0;border-top:1px solid var(--rule)}.side td:nth-child(even){text-align:right;font-weight:600}.side td:nth-child(3){padding-left:22px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}.nums b{display:block;font:700 24px/1.15 Geologica,sans-serif;font-variant-numeric:tabular-nums}.nums span{font-size:14px;color:var(--mute)}
+#lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:0 18px}#lines .ck{min-height:36px}
+#lines i{width:22px;height:5px;flex:none}
+#note{min-height:1.6em;margin-top:8px;font-weight:500}
+/* решатель */
+.so{display:grid;grid-template-columns:340px minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+#modes{display:grid;gap:8px}#modes button{text-align:left}
+#flds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+#flds label{display:grid;gap:4px;font-weight:600}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding-bottom:24px}
+.res+.res{border-top:2px solid var(--ink);padding-top:24px}
+.res ol{margin:12px 0;padding-left:22px}.res li{margin-bottom:9px}
+.res .pic{background:var(--soft);border-radius:6px;padding:10px;align-self:start}
+.fr{display:inline-block;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.fr>span{display:block;padding:0 4px}.fr>span+span{border-top:1.5px solid}
+.rt{border-top:1.5px solid;padding:0 2px}
+.err{font-weight:600;font-size:18px;color:var(--a)}
+/* опыты */
+#ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#ex article{background:var(--paper);color:var(--ink);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#ex svg{background:var(--soft);border-radius:4px}#ex .msg{font-weight:600;min-height:3.1em}#ex label{display:block;font-size:15px}#ex .c{margin-top:auto}#ex article p{font-size:15px}
+/* тренажёр */
+.tr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+#tfig{background:var(--hero);border-radius:6px;padding:16px}
+#ttext{font-size:20px;line-height:1.45;margin:18px 0;min-height:4.3em}
+#tform{display:grid;grid-template-columns:minmax(0,200px) auto;gap:8px;justify-content:start}
+#tmsg{min-height:4.8em;margin-top:14px}#tmsg b.g{color:var(--ok)}#tmsg b.n{color:var(--a)}
+.score{display:flex;gap:32px;margin-top:8px}.score b{display:block;font:800 34px/1 Geologica,sans-serif}.score span{font-size:14px;color:var(--mute)}
+/* контрольная */
+.wk{display:grid;grid-template-columns:330px minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0;margin-bottom:4px}
+.rd .ck{min-height:36px;line-height:1.3}.rd input[type=checkbox]{accent-color:#ffcb1f}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.rd button{border-color:transparent}
+#sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.sheet{background:var(--paper);color:var(--ink);padding:24px;box-shadow:6px 6px 0 #0003}.sheet ol{padding-left:22px;margin:12px 0 0}.sheet li{margin-bottom:12px}
+.sheet .ans{border-top:1px solid var(--rule);padding-top:10px;font-size:15px}
+#wmsg{min-height:1.6em;margin-top:8px}
+/* справочник */
+.find{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:12px;margin-bottom:26px}
+#ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:30px 28px}
+#ref article{display:grid;gap:8px;align-content:start;border-top:3px solid var(--ink);padding-top:12px}#ref p{font-size:15px}
+#ref .f{font:500 18px/1.6 Geologica,sans-serif}#ref small{font-size:14px;color:var(--mute)}#ref svg{max-width:230px}
+footer{background:#15151a;color:#f4f2ea;padding:30px max(5vw,16px)}footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer a{color:#ffcb1f}
+@media(max-width:1020px){#ex{grid-template-columns:repeat(2,minmax(0,1fr))}.so,.wk{grid-template-columns:minmax(0,1fr)}#modes{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}#flds{max-width:460px}}
+@media(max-width:860px){.bo{grid-template-columns:minmax(0,1fr)}.side .big{min-height:0}}
+@media(max-width:640px){#lang{order:-1;margin-left:auto}nav{width:100%}#ex,.tr,.res,.find{grid-template-columns:minmax(0,1fr)}#tfig{order:-1}#ttext{min-height:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><nav aria-label="Разделы" data-kl="Бөлімдер"><a href="#doska" data-kk="Тақта">Доска</a><a href="#reshenie" data-kk="Қадамдап шешу">Решение по шагам</a><a href="#opyty" data-kk="Тәжірибелер">Опыты</a><a href="#trenazher" data-kk="Жаттықтырғыш">Тренажёр</a><a href="#kontrolnaya" data-kk="Бақылау жұмысы">Контрольная</a><a href="#spravochnik" data-kk="Анықтамалық">Справочник</a></nav><div id="lang" role="group" aria-label="Тіл / Язык"><button data-l="kk" lang="kk">Қазақша</button><button data-l="ru" lang="ru">Русский</button></div></header>
+<main>
+<section class="band y" id="doska"><div class="in">
+<div class="head" style="margin-bottom:12px"><h1 data-kk="Үшбұрыштар шеберханасы">Мастерская треугольников</h1><p data-kk="A, B немесе C төбесін жылжытыңыз: қабырғалар, бұрыштар мен аудан бірден қайта есептеледі.">Потяните за вершину A, B или C: стороны, углы и площадь пересчитаются сразу.</p></div>
+<div class="bo"><div>
+<svg id="board" role="group" aria-label="Чертёж треугольника ABC" data-kl="ABC үшбұрышының сызбасы"><g id="lay"></g><g id="hand"></g></svg>
+<div class="row" id="presets"></div>
+<p id="note" aria-live="polite"></p>
+</div>
+<aside class="side"><div class="big" id="kind"></div><table><tbody id="mt"></tbody></table><div class="nums" id="nums"></div>
+<div class="row" style="margin-top:18px"><button id="undo" data-kk="Болдырмау">Отменить</button><button id="zin" aria-label="Увеличить" data-kl="Үлкейту">+</button><button id="zout" aria-label="Уменьшить" data-kl="Кішірейту">−</button><button id="png" hidden data-kk="Сызбаны жүктеу">Скачать чертёж</button></div>
+<label class="ck" for="snap"><input type="checkbox" id="snap"><span data-kk="Торға байлау">Привязка к сетке</span></label><h3 style="margin:14px 0 4px" data-kk="Сызбаға салу">Построить на чертеже</h3><div id="lines"></div></aside></div>
+</div></section>
+
+<section class="band" id="reshenie"><div class="in"><div class="head"><h2 data-kk="Қадамдап шешу">Решение по шагам</h2><p data-kk="Не берілгенін таңдап, сандарды енгізіңіз. Бұрыштарды градуспен жазыңыз. a, b, c қабырғалары A, B, C бұрыштарына қарсы жатады.">Выберите, что известно, и введите числа. Углы указывайте в градусах. Стороны a, b, c лежат против углов A, B, C.</p></div>
+<div class="so"><div><div id="modes"></div><div id="flds"></div></div><div id="sol" aria-live="polite"></div></div></div></section>
+
+<section class="band bl" id="opyty"><div class="in"><div class="head"><h2 data-kk="Жүгірткімен алты тәжірибе">Шесть опытов с ползунком</h2><p data-kk="Әр тәжірибе бір заңдылықты көрсетеді. Жүгірткіні жылжытып, не өзгеріп, не өзгермейтінін бақылаңыз.">Каждый опыт показывает один факт. Двигайте ползунок и следите, что меняется, а что остаётся прежним.</p></div><div id="ex"></div></div></section>
+
+<section class="band" id="trenazher"><div class="in"><div class="head"><h2 data-kk="Жаттықтырғыш">Тренажёр</h2><div class="row" id="lev"></div></div>
+<div class="tr"><div><h3 id="tname"></h3><p id="ttext"></p><form id="tform"><input type="text" id="tans" inputmode="decimal" autocomplete="off" placeholder="Ответ" data-kp="Жауап" aria-label="Ответ" data-kl="Жауап"><button class="main" data-kk="Тексеру">Проверить</button></form>
+<div class="row" style="margin-top:8px"><button id="tsol" data-kk="Шешуін көрсету">Показать решение</button><button id="tnext" data-kk="Басқа есеп">Другая задача</button></div>
+<p id="tmsg" aria-live="polite"></p>
+<div class="score"><div><b id="s1"></b><span data-kk="дұрыс шешілді">решено верно</span></div><div><b id="s2"></b><span data-kk="қатарынан">подряд</span></div><div><b id="s3"></b><span data-kk="ең ұзақ қатар">лучшая серия</span></div></div></div>
+<div id="tfig"></div></div></div></section>
+
+<section class="band rd" id="kontrolnaya"><div class="in"><div class="head"><h2 data-kk="Бір минутта бақылау жұмысы">Контрольная за минуту</h2><p data-kk="Тақырыптар мен нұсқалар санын таңдаңыз. Нұсқалардың күрделілігі бірдей, тек сандары әртүрлі.">Отметьте темы и число вариантов. Варианты одинаковы по сложности, различаются только числа.</p></div>
+<div class="wk"><div><div id="tops"></div><div class="two"><label for="wv"><span data-kk="Нұсқа саны">Вариантов</span><select id="wv"></select></label><label for="wn"><span data-kk="Есеп саны">Задач в каждом</span><select id="wn"></select></label></div>
+<label class="ck" for="wa"><input type="checkbox" id="wa"><span data-kk="Жауаптарын көрсету">Показать ответы</span></label>
+<div class="row" style="margin-top:10px"><button id="wnew" data-kk="Жаңа сандар">Новые числа</button><button id="wcopy" data-kk="Көшіру">Скопировать</button><button id="wdoc" hidden data-kk="Word жүктеу">Скачать Word</button></div><p id="wmsg" aria-live="polite"></p></div>
+<div id="sheets"></div></div></div></section>
+
+<section class="band" id="spravochnik"><div class="in"><div class="head"><h2 data-kk="Анықтамалық">Справочник</h2></div>
+<div class="find"><input type="search" id="q" placeholder="Поиск: медиана, площадь, подобие" data-kp="Іздеу: медиана, аудан, ұқсастық" aria-label="Поиск по справочнику" data-kl="Анықтамалықтан іздеу"><div class="row" id="grp"></div></div><div id="ref"></div></div></section>
+</main>
+<footer><div class="in"><span data-kk="Үшбұрыштар шеберханасы. Геометрия, 7–9-сыныптар.">Мастерская треугольников. Геометрия, 7–9 классы.</span><a href="#doska" data-kk="Жоғарыға, тақтаға">Наверх, к доске</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180,{sqrt,sin,cos,acos,asin,atan2,hypot,abs,max,min,round,PI}=Math;
+const f=(n,d=2)=>{const s=(+n).toFixed(d);return(d?s.replace(/\.?0+$/,''):s).replace('.',',').replace('-','−')};
+const V=k=>`<span class="v${k.toLowerCase()}">${k}</span>`,fr=(x,y)=>`<span class="fr"><span>${x}</span><span>${y}</span></span>`,rt=x=>`√<span class="rt">${x}</span>`;
+const COL={a:'var(--a)',b:'var(--b)',c:'var(--ink)'},KEYS=['a','b','c'];
+const num=s=>{s=String(s).trim().replace(',','.').replace('−','-');return /^-?\d*\.?\d+$/.test(s)?+s:NaN};
+
+/* состояние */
+const KEY='treugolniki1';
+const S={p:[[-5,-3],[5,-3],[1.5,4]],view:15,on:{med:1},snap:true,mode:0,val:['7','8','9'],lev:7,ts:7,tt:0,ans:'',ok:0,run:0,best:0,done:false,tops:[0,3,6,8],wv:2,wn:4,wa:true,ws:11,ex:{},grp:'',lang:/^kk/i.test(navigator.language||'')?'kk':'ru'};
+const L=(ru,kk)=>S.lang=='kk'?kk:ru;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+/* геометрия */
+const D=(p,q)=>hypot(p[0]-q[0],p[1]-q[1]),mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+const tri=(a,b,c)=>{const x=(b*b+c*c-a*a)/(2*c);return[[0,0],[c,0],[x,sqrt(max(0,b*b-x*x))]]};
+const angs=(a,b,c)=>{const k=(x,y,z)=>acos(max(-1,min(1,(y*y+z*z-x*x)/(2*y*z))))/R;return[k(a,b,c),k(b,a,c),k(c,a,b)]};
+const foot=(p,q,r)=>{const dx=r[0]-q[0],dy=r[1]-q[1],t=((p[0]-q[0])*dx+(p[1]-q[1])*dy)/(dx*dx+dy*dy);return[q[0]+t*dx,q[1]+t*dy,t]};
+const info=p=>{const[A,B,C]=p,a=D(B,C),b=D(A,C),c=D(A,B),s2=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]),S=abs(s2)/2,P=a+b+c;
+ const q=p.map(z=>z[0]**2+z[1]**2),d=2*s2;
+ const O=[(q[0]*(B[1]-C[1])+q[1]*(C[1]-A[1])+q[2]*(A[1]-B[1]))/d,(q[0]*(C[0]-B[0])+q[1]*(A[0]-C[0])+q[2]*(B[0]-A[0]))/d];
+ const M=[0,1].map(i=>(A[i]+B[i]+C[i])/3),I=[0,1].map(i=>(a*A[i]+b*B[i]+c*C[i])/P),H=[0,1].map(i=>3*M[i]-2*O[i]);
+ return{a,b,c,S,P,r:2*S/P,Rr:a*b*c/(4*S),O,M,I,H,ang:angs(a,b,c),flat:S<1e-6*P*P||!S}};
+const kind=t=>{const m=max(...t.ang),e=(x,y)=>abs(x-y)<1e-6*t.P,n=e(t.a,t.b)+e(t.b,t.c)+e(t.a,t.c);
+ if(n==3)return L('Равносторонний треугольник','Тең қабырғалы үшбұрыш');return(abs(m-90)<1e-4?L('Прямоугольный','Тікбұрышты'):m>90?L('Тупоугольный','Доғал бұрышты'):L('Остроугольный','Сүйір бұрышты'))+(n?L(' равнобедренный',' тең бүйірлі үшбұрыш'):L(' разносторонний',' әртүрлі қабырғалы үшбұрыш'))};
+
+/* рисование в экранных координатах */
+const pt=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+const ln=(p,q,c,w=2,x='')=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const poly=(ps,fill,x='')=>`<polygon points="${ps.map(pt).join(' ')}" fill="${fill}" ${x}/>`;
+const tx=(p,s,c='var(--ink)',z=15,w=600,x='')=>`<text x="${p[0].toFixed(1)}" y="${(p[1]+z*.35).toFixed(1)}" text-anchor="middle" font-size="${z}" font-weight="${w}" fill="${c}" ${x}>${s}</text>`;
+const dot=(p,c,r=4)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${c}"/>`;
+const arcS=(c,st,sw,r,col,op=.9)=>{const q=t=>[c[0]+r*cos(t*R),c[1]+r*sin(t*R)];return`<path d="M${pt(c)}L${pt(q(st))}A${r},${r} 0 ${sw>180?1:0} 1 ${pt(q(st+sw))}Z" fill="${col}" fill-opacity="${op}"/>`};
+const wedge=(P,Q,T)=>{let s=atan2(Q[1]-P[1],Q[0]-P[0])/R,e=atan2(T[1]-P[1],T[0]-P[0])/R,d=((e-s)%360+540)%360-180;return d<0?[e,-d]:[s,d]};
+const ang=(P,Q,T,r,col,op)=>{const[s,d]=wedge(P,Q,T);if(abs(d-90)<.05){const k=r*.62,u=t=>[k*cos(t*R),k*sin(t*R)],x=u(s),y=u(s+d);return poly([P,[P[0]+x[0],P[1]+x[1]],[P[0]+x[0]+y[0],P[1]+x[1]+y[1]],[P[0]+y[0],P[1]+y[1]]],col,`fill-opacity="${op??.9}"`)}return arcS(P,s,d,r,col,op)};
+const out=(p,g,k)=>{const d=D(p,g)||1;return[p[0]+(p[0]-g[0])/d*k,p[1]+(p[1]-g[1])/d*k]};
+const sideOut=(p,q,t,k)=>{const m=mid(p,q),d=D(p,q)||1;let n=[(q[1]-p[1])/d,(p[0]-q[0])/d];if((t[0]-m[0])*n[0]+(t[1]-m[1])*n[1]>0)n=[-n[0],-n[1]];return[m[0]+n[0]*k,m[1]+n[1]*k]};
+const fit=(ps,w,h,pd)=>{const X=ps.map(p=>p[0]),Y=ps.map(p=>p[1]),x0=min(...X),x1=max(...X),y0=min(...Y),y1=max(...Y),k=min((w-2*pd)/(x1-x0||1),(h-2*pd)/(y1-y0||1));return p=>[w/2+(p[0]-(x0+x1)/2)*k,h/2-(p[1]-(y0+y1)/2)*k]};
+const svg=(w,h,s,t='')=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${t}">${s}</svg>`;
+/* универсальный рисунок: sides, lab{a..C}, hl[] */
+const pic=(s,{lab={},hl,w=360,h=250,pd=42,v=true,fill='var(--paper)',extra}={})=>{const W=tri(...s),m=fit(W,w,h,pd),p=W.map(m),g=[0,1].map(i=>(p[0][i]+p[1][i]+p[2][i])/3);let o=poly(p,fill);
+ KEYS.forEach((k,i)=>{const K=k.toUpperCase(),q=p[(i+1)%3],t=p[(i+2)%3];if(hl?hl.includes(K):lab[K])o+=ang(p[i],q,t,hl?24:30,COL[k])});
+ if(extra)o+=extra(p,W,m);
+ KEYS.forEach((k,i)=>{const q=p[(i+1)%3],t=p[(i+2)%3],on=!hl||hl.includes(k);o+=ln(q,t,on?COL[k]:'var(--mute)',on?6:2);if(lab[k])o+=tx(sideOut(q,t,p[i],20),lab[k],COL[k],17,700)});
+ KEYS.forEach((k,i)=>{const K=k.toUpperCase();if(v)o+=tx(out(p[i],g,17),K,'var(--ink)',17,700);if(lab[K]){const[s0,d]=wedge(p[i],p[(i+1)%3],p[(i+2)%3]),t=(s0+d/2)*R;o+=tx([p[i][0]+56*cos(t),p[i][1]+56*sin(t)],lab[K],COL[k],15,700)}});
+ return svg(w,h,o,L('Чертёж треугольника','Үшбұрыш сызбасы'))};
+
+/* ---------- доска ---------- */
+const LINES=[['med','Медианы','--med'],['alt','Высоты','--ink'],['bis','Биссектрисы','--bis'],['per','Серединные перпендикуляры','--per'],['inc','Вписанная окружность','--bis'],['cir','Описанная окружность','--per'],['mdl','Средние линии','--med'],['eul','Прямая Эйлера','--nin'],['nin','Окружность девяти точек','--nin']];
+const q3=sqrt(3);
+const PRE=[['Равносторонний',()=>[[-4,-2.5],[4,-2.5],[0,-2.5+4*q3]]],['Равнобедренный',()=>[[-3,-3.5],[3,-3.5],[0,4]]],['Прямоугольный',()=>[[-4,-3],[4,-3],[-4,3]]],['Тупоугольный',()=>[[-6,-2],[2,-2],[5,3]]],['Случайный',()=>{let p;do p=[0,1,2].map(()=>[round(Math.random()*12-6),round(Math.random()*8-4)]);while(info(p).S<8);return p}]];
+const hist=[];let bw=800,bh=500,u=40;
+const px=p=>[bw/2+p[0]*u,bh/2-p[1]*u];
+const stepOf=()=>{const s=S.view/15,e=10**Math.floor(Math.log10(s)+1e-9),m=s/e;return e*(m<1.5?1:m<3.5?2:m<7.5?5:10)};
+const push=()=>{hist.push(JSON.stringify([S.p,S.view]));if(hist.length>60)hist.shift()};
+const PREK=['Тең қабырғалы','Тең бүйірлі','Тікбұрышты','Доғал бұрышты','Кездейсоқ'],LINK=['Медианалар','Биіктіктер','Биссектрисалар','Орта перпендикулярлар','Іштей сызылған шеңбер','Сырттай сызылған шеңбер','Орта сызықтар','Эйлер түзуі','Тоғыз нүкте шеңбері'];
+$('presets').innerHTML=PRE.map((x,i)=>`<button data-i="${i}" data-kk="${PREK[i]}">${x[0]}</button>`).join('');
+$('lines').innerHTML=LINES.map(([k,n,c],i)=>`<label class="ck" for="l-${k}"><input type="checkbox" id="l-${k}"><i style="background:var(${c})"></i><span data-kk="${LINK[i]}">${n}</span></label>`).join('');
+$('hand').innerHTML=['A','B','C'].map((k,i)=>`<g class="h" tabindex="0" role="button" data-i="${i}" aria-label="Вершина ${k}, двигается стрелками" data-kl="${k} төбесі, бағыттауыш пернелермен жылжиды"><circle r="28" fill="transparent"/><circle class="ring" r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><circle r="4.5" fill="${COL[k.toLowerCase()]}"/></g>`).join('');
+const shape=()=>{const t=info(S.p),p=S.p.map(px),st=stepOf(),g=st*u;let o='';
+ for(let x=bw/2%g;x<bw;x+=g)o+=ln([x,0],[x,bh],'var(--grid)',1);for(let y=bh/2%g;y<bh;y+=g)o+=ln([0,y],[bw,y],'var(--grid)',1);
+ o+=poly(p,'var(--paper)');const on=S.on,L=(a,b,c,w=2.5,x)=>ln(px(a),px(b),c,w,x);
+ if(!t.flat){const Z=KEYS.map((k,i)=>[S.p[i],S.p[(i+1)%3],S.p[(i+2)%3]]);
+  Z.forEach(([P,Q,T],i)=>{o+=ang(px(P),px(Q),px(T),min(34,t.r*u*.9),COL[KEYS[i]],.85)});
+  if(on.cir)o+=`<circle cx="${px(t.O)[0]}" cy="${px(t.O)[1]}" r="${t.Rr*u}" fill="none" stroke="var(--per)" stroke-width="3"/>`;
+  if(on.inc)o+=`<circle cx="${px(t.I)[0]}" cy="${px(t.I)[1]}" r="${t.r*u}" fill="var(--bis)" fill-opacity=".14" stroke="var(--bis)" stroke-width="3"/>`;
+  if(on.nin){const N=mid(t.O,t.H);o+=`<circle cx="${px(N)[0]}" cy="${px(N)[1]}" r="${t.Rr*u/2}" fill="none" stroke="var(--nin)" stroke-width="3"/>`;Z.forEach(([P,Q,T])=>[mid(Q,T),foot(P,Q,T),mid(P,t.H)].forEach(z=>o+=dot(px(z),'var(--nin)',5)))}
+  Z.forEach(([P,Q,T])=>{const m=mid(Q,T);
+   if(on.mdl)o+=L(mid(P,Q),mid(P,T),'var(--med)',3,'stroke-dasharray="9 7"');
+   if(on.med)o+=L(P,m,'var(--med)')+dot(px(m),'var(--med)');
+   if(on.bis){const b=D(P,T),c=D(P,Q),e=[0,1].map(i=>(b*Q[i]+c*T[i])/(b+c));o+=L(P,e,'var(--bis)')}
+   if(on.alt){const h=foot(P,Q,T);if(h[2]<0||h[2]>1)o+=L(h[2]<0?Q:T,h,'var(--ink)',1.5,'stroke-dasharray="4 6"');o+=L(P,h,'var(--ink)');const w=D(P,h)>1e-6&&D(h,Q)>1e-6?ang(px(h),px(P),px(h[2]>.5?Q:T),16,'var(--ink)',.35):'';o+=w}
+   if(on.per){const d=D(Q,T),n=[(T[1]-Q[1])/d,(Q[0]-T[0])/d],s=(t.O[0]-m[0])*n[0]+(t.O[1]-m[1])*n[1],k=S.view*.06,lo=min(-k,s-(s<0?k:0)),hi=max(k,s+(s>0?k:0));o+=L([m[0]+n[0]*lo,m[1]+n[1]*lo],[m[0]+n[0]*hi,m[1]+n[1]*hi],'var(--per)')}});
+  if(on.eul&&D(t.O,t.H)>1e-6*t.P){const d=D(t.O,t.H),v=[(t.H[0]-t.O[0])/d,(t.H[1]-t.O[1])/d],k=S.view*3;o+=L([t.M[0]-v[0]*k,t.M[1]-v[1]*k],[t.M[0]+v[0]*k,t.M[1]+v[1]*k],'var(--nin)',4)}}
+ KEYS.forEach((k,i)=>o+=ln(p[(i+1)%3],p[(i+2)%3],COL[k],7));
+ if(!t.flat){const E=on.eul||on.nin,C=[];
+  if(on.med||E)C.push([t.M,'M','var(--med)']);if(on.bis||on.inc)C.push([t.I,'I','var(--bis)']);if(on.per||on.cir||E)C.push([t.O,'O','var(--per)']);if(on.alt||E)C.push([t.H,'H','var(--ink)']);
+  const used=[];C.forEach(([z,n,c])=>{const q=px(z),same=used.find(e=>D(e.q,q)<6);if(same)same.n+=', '+n;else used.push({q,n,c})});
+  used.forEach(({q,n,c})=>o+=dot(q,c,6)+tx([q[0]+10+n.length*4,q[1]-14],n,c,18,700,'stroke="var(--paper)" stroke-width="5" paint-order="stroke"'));
+  const g=px(t.M);KEYS.forEach((k,i)=>{o+=tx(sideOut(p[(i+1)%3],p[(i+2)%3],p[i],24+26*abs(p[(i+1)%3][1]-p[(i+2)%3][1])/(D(p[(i+1)%3],p[(i+2)%3])||1)),k+' = '+f(t[k]),COL[k],16,700,'stroke="var(--hero)" stroke-width="5" paint-order="stroke"')+tx(out(p[i],g,28),k.toUpperCase(),'var(--ink)',24,800)})}
+ return[o,t]};
+const draw=()=>{bw=$('board').clientWidth||800;bh=$('board').clientHeight||500;u=min(bw/S.view,bh/(S.view*.68));$('board').setAttribute('viewBox',`0 0 ${bw} ${bh}`);
+ const[o,t]=shape();$('lay').innerHTML=o;[...$('hand').children].forEach((g,i)=>g.setAttribute('transform',`translate(${pt(px(S.p[i]))})`));
+ $('undo').disabled=!hist.length;$('undo').style.opacity=hist.length?1:.45;
+ if(t.flat){$('kind').textContent=L('Точки лежат на одной прямой','Нүктелер бір түзудің бойында жатыр');$('mt').innerHTML='';$('nums').innerHTML='';$('note').textContent=L('Это не треугольник: одна сторона равна сумме двух других.','Бұл үшбұрыш емес: бір қабырғасы қалған екеуінің қосындысына тең.');return}
+ $('kind').textContent=kind(t);const A=t.ang.map(x=>round(x*10)/10);A[2]=round((180-A[0]-A[1])*10)/10;
+ $('mt').innerHTML=KEYS.map((k,i)=>`<tr><td class="v${k}">${L('Сторона','Қабырға')} ${k}</td><td>${f(t[k])}</td><td class="v${k}">∠${k.toUpperCase()}</td><td>${f(A[i],1)}°</td></tr>`).join('');
+ $('nums').innerHTML=[[L('Площадь S','Аудан S'),t.S],[L('Периметр P','Периметр P'),t.P],[L('Радиус вписанной\u00a0r','Іштей сызылған радиус\u00a0r'),t.r],[L('Радиус описанной\u00a0R','Сырттай сызылған радиус\u00a0R'),t.Rr]].map(x=>`<div><b>${f(x[1])}</b><span>${x[0]}</span></div>`).join('');
+ const e=S.on,m=max(...t.ang),right=abs(m-90)<1e-4,ob=m>90;
+ $('note').textContent=D(t.O,t.H)<1e-6*t.P&&(e.med||e.alt||e.bis||e.per||e.eul)?L('В равностороннем треугольнике все четыре центра совпали.','Тең қабырғалы үшбұрышта төрт центрдің бәрі беттесті.'):e.eul?L(`Точки O, M, H на одной прямой, и MH = 2·MO: ${f(D(t.M,t.H))} и ${f(D(t.M,t.O))}.`,`O, M, H нүктелері бір түзуде жатыр және MH = 2·MO: ${f(D(t.M,t.H))} және ${f(D(t.M,t.O))}.`):e.nin?L('На окружности лежат середины сторон, основания высот и середины отрезков от H до вершин.','Шеңберде қабырғалардың ортасы, биіктіктердің табаны және H нүктесінен төбелерге дейінгі кесінділердің ортасы жатыр.'):e.per||e.cir?(right?L('Угол прямой, поэтому центр O попал на середину гипотенузы.','Бұрыш тік, сондықтан O центрі гипотенузаның ортасында жатыр.'):ob?L('Угол тупой, поэтому центр O лежит вне треугольника.','Бұрыш доғал, сондықтан O центрі үшбұрыштың сыртында жатыр.'):L('Точка O равноудалена от трёх вершин.','O нүктесі үш төбеден бірдей қашықтықта.')):e.alt?(right?L('В прямоугольном треугольнике высоты сходятся в вершине прямого угла.','Тікбұрышты үшбұрышта биіктіктер тік бұрыштың төбесінде қиылысады.'):ob?L('В тупоугольном треугольнике высоты пересекаются вне его, на продолжениях.','Доғал бұрышты үшбұрышта биіктіктердің созындылары үшбұрыштан тыс қиылысады.'):L('Три высоты пересеклись внутри, в ортоцентре H.','Үш биіктік үшбұрыштың ішінде, H ортоцентрінде қиылысты.')):e.bis||e.inc?L('Точка I равноудалена от трёх сторон, это центр вписанной окружности.','I нүктесі үш қабырғадан бірдей қашықтықта, бұл іштей сызылған шеңбердің центрі.'):e.med?L('Точка M делит каждую медиану в отношении 2 : 1, считая от вершины.','M нүктесі әр медиананы төбесінен бастап 2 : 1 қатынасында бөледі.'):e.mdl?L('Средние линии делят треугольник на четыре равных.','Орта сызықтар үшбұрышты төрт тең үшбұрышқа бөледі.'):L('Отметьте линии в списке, чтобы построить их на чертеже.','Сызбаға салу үшін тізімнен сызықтарды белгілеңіз.')};
+const upd=()=>{draw();save()};
+const move=(i,x,y)=>{const s=stepOf()/2;if(S.snap){x=round(x/s)*s;y=round(y/s)*s}const mx=max(1e-9,bw/2/u-.02*S.view),my=max(1e-9,bh/2/u-.02*S.view);S.p[i]=[max(-mx,min(mx,x)),max(-my,min(my,y))];upd()};
+const show=p=>{push();const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),cx=(min(...X)+max(...X))/2,cy=(min(...Y)+max(...Y))/2;S.p=p.map(q=>[q[0]-cx,q[1]-cy]);S.view=max(max(...X)-min(...X),(max(...Y)-min(...Y))/.68)*1.5;upd()};
+[...$('hand').children].forEach((g,i)=>{let on=false;
+ g.addEventListener('pointerdown',e=>{on=true;push();g.setPointerCapture(e.pointerId);e.preventDefault();g.focus({preventScroll:true})});
+ g.addEventListener('pointermove',e=>{if(!on)return;const r=$('board').getBoundingClientRect();move(i,(e.clientX-r.left-bw/2)/u,(bh/2-(e.clientY-r.top))/u)});
+ for(const x of['pointerup','pointercancel'])g.addEventListener(x,()=>on=false);
+ g.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();if(!e.repeat)push();const s=stepOf()/2;move(i,S.p[i][0]+d[0]*s,S.p[i][1]+d[1]*s)})});
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b){push();S.p=PRE[b.dataset.i][1]();S.view=15;upd()}};
+$('lines').onchange=e=>{S.on[e.target.id.slice(2)]=e.target.checked?1:0;upd()};
+$('snap').onchange=e=>{S.snap=e.target.checked;save()};
+$('undo').onclick=()=>{if(hist.length)[S.p,S.view]=JSON.parse(hist.pop());upd()};
+$('zin').onclick=()=>{S.view/=1.25;upd()};$('zout').onclick=()=>{S.view*=1.25;upd()};
+
+/* ---------- решатель ---------- */
+const MODES=[['Три стороны',['a','b','c'],['7','8','9']],['Две стороны и угол между ними',['b','c','A'],['6','9','60']],['Сторона и два прилежащих угла',['c','A','B'],['10','50','70']],['Два угла и сторона против одного',['a','A','B'],['8','40','75']],['Две стороны и угол против одной',['a','b','A'],['6','8','40']]];
+const cosA=(x,y,z,t)=>`cos ${V(x.toUpperCase())} = ${fr(`${V(y)}² + ${V(z)}² − ${V(x)}²`,`2${V(y)}${V(z)}`)} = ${f(cos(t[x.toUpperCase()]*R),4)}, ${L('значит','демек')} ∠${V(x.toUpperCase())} ≈ ${f(t[x.toUpperCase()])}°`;
+const law=(x,y,t)=>`${L('Теорема синусов','Синустар теоремасы')}: ${V(x)} = ${fr(`${V(y)} · sin ${V(x.toUpperCase())}`,`sin ${V(y.toUpperCase())}`)} ≈ ${f(t[x])}`;
+const third=(x,y,z,t)=>`${L('Сумма углов 180°','Бұрыштар қосындысы 180°')}: ∠${V(z)} = 180° − ${f(t[x])}° − ${f(t[y])}° ≈ ${f(t[z])}°`;
+const solve=(m,v)=>{const K=MODES[m][1];if(v.some(x=>!(x>0)))return{err:L('Введите три положительных числа.','Үш оң сан енгізіңіз.')};const g={};K.forEach((k,i)=>g[k]=v[i]);
+ if((g.A||0)+(g.B||0)>=180)return{err:L('Сумма углов треугольника равна 180°, поэтому такие углы невозможны.','Үшбұрыш бұрыштарының қосындысы 180°, сондықтан мұндай бұрыштар болуы мүмкін емес.')};
+ const mk=(a,b,c,st)=>{const[A,B,C]=angs(a,b,c),t={a,b,c,A,B,C};return{t,st:st(t)}};
+ if(m==0){const[a,b,c]=v,s=[...v].sort((x,y)=>x-y);if(s[0]+s[1]<=s[2]*(1+1e-12))return{err:L(`Такого треугольника нет: ${f(s[0])} + ${f(s[1])} не больше ${f(s[2])}, а сумма двух сторон должна быть больше третьей.`,`Мұндай үшбұрыш жоқ: ${f(s[0])} + ${f(s[1])} ≤ ${f(s[2])}, ал екі қабырғаның қосындысы үшіншісінен үлкен болуы керек.`)};
+  return{r:[mk(a,b,c,t=>[L('Теорема косинусов: ','Косинустар теоремасы: ')+cosA('a','b','c',t),L('Так же ','Дәл солай ')+cosA('b','a','c',t),third('A','B','C',t)])]}}
+ if(m==1){const{b,c,A}=g,a=sqrt(b*b+c*c-2*b*c*cos(A*R));return{r:[mk(a,b,c,t=>[`${L('Теорема косинусов','Косинустар теоремасы')}: ${V('a')}² = ${V('b')}² + ${V('c')}² − 2${V('b')}${V('c')} cos ${V('A')} ≈ ${f(a*a)}, ${L('откуда','бұдан')} ${V('a')} ≈ ${f(a)}`,cosA('b','a','c',t),third('A','B','C',t)])]}}
+ if(m==2){const{c,A,B}=g,C=180-A-B,k=c/sin(C*R);return{r:[mk(k*sin(A*R),k*sin(B*R),c,t=>[third('A','B','C',t),law('a','c',t),law('b','c',t)])]}}
+ if(m==3){const{a,A,B}=g,C=180-A-B,k=a/sin(A*R);return{r:[mk(a,k*sin(B*R),k*sin(C*R),t=>[third('A','B','C',t),law('b','a',t),law('c','a',t)])]}}
+ const{a,b,A}=g,s=b*sin(A*R)/a;if(s>1+1e-9)return{err:L(`Решений нет: sin B = b · sin A / a ≈ ${f(s,3)}, а синус не бывает больше 1. Сторона a слишком короткая.`,`Шешімі жоқ: sin B = b · sin A / a ≈ ${f(s,3)}, ал синус 1-ден үлкен болмайды. a қабырғасы тым қысқа.`)};
+ const B1=asin(min(1,s))/R,Bs=(abs(B1-90)<1e-3?[90]:[B1,180-B1]).filter(B=>A+B<180-1e-7);
+ if(!Bs.length)return{err:L('Решений нет: сторона a лежит против большего угла и должна быть длиннее b.','Шешімі жоқ: a қабырғасы үлкен бұрышқа қарсы жатыр, сондықтан ол b-дан ұзын болуы керек.')};
+ return{r:Bs.map((B,i)=>{const C=180-A-B;return mk(a,b,a*sin(C*R)/sin(A*R),t=>[`${L('Теорема синусов','Синустар теоремасы')}: sin ${V('B')} = ${fr(`${V('b')} · sin ${V('A')}`,V('a'))} ≈ ${f(s,4)}`,i?`${L('Синус смежного угла такой же, поэтому подходит и тупой угол','Сыбайлас бұрыштың синусы да осындай, сондықтан доғал бұрыш та сәйкес келеді')}: ∠${V('B')} = 180° − ${f(B1)}° ≈ ${f(B)}°`:`∠${V('B')} ≈ ${f(B)}°`,third('A','B','C',t),law('c','a',t)])})}};
+const MODEK=['Үш қабырға','Екі қабырға және олардың арасындағы бұрыш','Қабырға және оған іргелес екі бұрыш','Екі бұрыш және біреуіне қарсы қабырға','Екі қабырға және біреуіне қарсы бұрыш'];
+let sols=[];
+const drawSol=()=>{const o=solve(S.mode,S.val.map(num));sols=o.r||[];
+ $('sol').innerHTML=o.err?`<p class="err">${o.err}</p>`:sols.map(({t,st},i)=>{const p=(t.a+t.b+t.c)/2,s=t.b*t.c*sin(t.A*R)/2;
+ return`<div class="res"><div><h3>${sols.length>1?(i?L('Второе решение','Екінші шешім'):L('Первое решение: данным отвечают два треугольника','Бірінші шешім: берілгендерге екі үшбұрыш сәйкес келеді')):kind(info(tri(t.a,t.b,t.c)))}</h3><ol>${st.map(x=>`<li>${x}</li>`).join('')}<li>${L('Площадь','Аудан')}: S = ½${V('b')}${V('c')} sin ${V('A')} ≈ ${f(s)}. ${L('Периметр','Периметр')}: P ≈ ${f(2*p)}</li><li>${L('Радиусы','Радиустар')}: r = ${fr('2S','P')} ≈ ${f(s/p)}, R = ${fr(V('a'),`2 sin ${V('A')}`)} ≈ ${f(t.a/2/sin(t.A*R))}</li></ol><button data-i="${i}">${L('Открыть на доске','Тақтада ашу')}</button></div><div class="pic">${pic([t.a,t.b,t.c],{lab:{a:f(t.a),b:f(t.b),c:f(t.c)}})}</div></div>`}).join('')};
+const drawModes=()=>{$('modes').innerHTML=MODES.map((m,i)=>`<button data-i="${i}" aria-pressed="${i==S.mode}">${L(m[0],MODEK[i])}</button>`).join('');
+ $('flds').innerHTML=MODES[S.mode][1].map((k,i)=>`<label for="f${i}"><span>${k<'a'?'∠'+V(k)+', °':V(k)}</span><input type="text" inputmode="decimal" autocomplete="off" id="f${i}"></label>`).join('');S.val.forEach((v,i)=>$('f'+i).value=v);drawSol()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=+b.dataset.i;S.val=[...MODES[S.mode][2]];drawModes();save();$('modes').children[S.mode].focus()}};
+$('flds').oninput=e=>{S.val[+e.target.id[1]]=e.target.value;drawSol();save()};
+$('sol').onclick=e=>{const b=e.target.closest('button');if(b){const t=sols[b.dataset.i].t;show(tri(t.a,t.b,t.c));$('doska').scrollIntoView()}};
+
+/* ---------- опыты ---------- */
+const EX=[
+{t:'Сумма углов равна 180°',p:'Оторвите три угла и приложите друг к другу.',c:[['t','Перенос углов',0,100,1,55],['s','Форма треугольника',-90,90,5,-35]],d:({t,s})=>{const p=[[70,150],[290,150],[180+s,38]],k=t/100;let o=ln([40,232],[320,232],'var(--ink)',3)+poly(p,'var(--paper)','stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"'),at=180;
+ const w=p.map((P,i)=>wedge(P,p[(i+1)%3],p[(i+2)%3]));w.forEach(([st,sw],i)=>{let d=((at-st)%360+540)%360-180;o+=arcS([p[i][0]+(180-p[i][0])*k,p[i][1]+(232-p[i][1])*k],st+d*k,sw,40,COL[KEYS[i]],.92);at+=sw});
+ const n=w.map(x=>round(x[1]));n[2]=180-n[0]-n[1];return[o,t>97?`${n.join('° + ')}° = 180°: ${L('углы сложились в развёрнутый','бұрыштар жазыңқы бұрыш құрады')}.`:L(`Углы ${n.join('°, ')}°. Доведите ползунок до конца.`,`Бұрыштар: ${n.join('°, ')}°. Жүгірткіні соңына дейін жеткізіңіз.`)]}},
+{t:'Теорема Пифагора и её соседи',p:'На сторонах построены квадраты. Меняйте угол C.',c:[['g','Угол C',45,135,1,90]],d:({g})=>{const C=[0,0],B=[4,0],A=[3*cos(g*R),3*sin(g*R)],c2=25-24*cos(g*R);
+ const sq=(P,Q,T)=>{const d=D(P,Q),e=sideOut(P,Q,T,d),m=mid(P,Q),v=[e[0]-m[0],e[1]-m[1]];return[P,Q,[Q[0]+v[0],Q[1]+v[1]],[P[0]+v[0],P[1]+v[1]]]};
+ const q=[sq(B,C,A),sq(A,C,B),sq(A,B,C)],m=fit([[-6,-4.2],[9.5,9]],360,250,4),z=q.map(s=>s.map(m)),ct=s=>[0,1].map(i=>(s[0][i]+s[2][i])/2);
+ let o=poly([A,B,C].map(m),'var(--paper)')+z.map((s,i)=>poly(s,COL[KEYS[i]])).join('')+tx(ct(z[0]),'16','var(--paper)',18,700)+tx(ct(z[1]),'9','var(--paper)',18,700)+tx(ct(z[2]),f(c2,1),'var(--paper)',18,700)+ang(m(C),m(B),m(A),15,'var(--ink)',.5);
+ return[o,`a² + b² = 25, c² = ${f(c2,1)}. ${g==90?L('Угол прямой: равенство!','Бұрыш тік: теңдік орындалды!'):g<90?L('Угол острый: c² меньше.','Бұрыш сүйір: c² кіші.'):L('Угол тупой: c² больше.','Бұрыш доғал: c² үлкен.')}`]}},
+{t:'Неравенство треугольника',p:'Сторона c = 10. Подберите две другие так, чтобы они сошлись.',c:[['a','Сторона a',1,12,1,7],['b','Сторона b',1,12,1,6]],d:({a,b})=>{const k=14,A=[110,205],B=[250,205];const arc=(P,r,c)=>`<path d="M${P[0]-r*k},${P[1]}A${r*k},${r*k} 0 0 1 ${P[0]+r*k},${P[1]}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 6"/>`;let o=arc(A,b,COL.b)+arc(B,a,COL.a),ok=a+b>10&&abs(a-b)<10;
+ if(ok){const x=(b*b+100-a*a)/20,C=[A[0]+x*k,A[1]-sqrt(b*b-x*x)*k];o+=poly([A,B,C],'var(--paper)')+ln(A,C,COL.b,6)+ln(B,C,COL.a,6)}else o+=ln(A,[A[0]+b*k*.985,A[1]-b*k*.17],COL.b,6)+ln(B,[B[0]-a*k*.985,B[1]-a*k*.17],COL.a,6);
+ return[o+ln(A,B,COL.c,6)+tx([180,228],'c = 10'),ok?L(`${a} + ${b} = ${a+b} больше 10: треугольник есть.`,`${a} + ${b} = ${a+b} > 10: үшбұрыш бар.`):a+b==10?L(`${a} + ${b} = 10: стороны легли на отрезок, треугольника нет.`,`${a} + ${b} = 10: қабырғалар кесіндінің үстіне жатты, үшбұрыш жоқ.`):L(`${a} + ${b} = ${a+b} меньше 10: стороны не достают друг до друга.`,`${a} + ${b} = ${a+b} < 10: қабырғалар бір-біріне жетпейді.`)]}},
+{t:'Площадь при сдвиге вершины',p:'Вершина C едет по прямой, параллельной основанию.',c:[['x','Положение вершины C',-3,9,.5,7]],d:({x})=>{const m=p=>[114+p[0]*22,205-p[1]*36],A=m([0,0]),B=m([6,0]),C=m([x,4]),F=m([x,0]);
+ const P=6+hypot(x,4)+hypot(x-6,4);return[ln([20,C[1]],[340,C[1]],'var(--mute)',2,'stroke-dasharray="4 7"')+poly([A,B,C],'var(--bis)','fill-opacity=".35"')+(x<0||x>6?ln(x<0?A:B,F,'var(--mute)',2,'stroke-dasharray="4 6"'):'')+ln(C,F,'var(--ink)',2)+tx([F[0]+(x>8?-24:28),(C[1]+F[1])/2],'h = 4')+ln(A,B,COL.c,6)+ln(A,C,COL.b,6)+ln(B,C,COL.a,6)+tx([180,228],L('основание 6','табаны 6'))+tx([C[0],C[1]-18],'C','var(--ink)',17,700),L(`Площадь всегда ½ · 6 · 4 = 12, а периметр сейчас ${f(P,1)}.`,`Аудан әрқашан ½ · 6 · 4 = 12, ал периметр қазір ${f(P,1)}.`)]}},
+{t:'Вписанный угол',p:'Точка C движется по дуге над хордой AB.',c:[['c','Положение точки C',8,92,1,30],['w','Дуга AB, градусы',60,180,10,140]],d:({c,w})=>{const O=[180,125],r=98,q=t=>[O[0]+r*cos(t*R),O[1]+r*sin(t*R)],B=q(90-w/2),A=q(90+w/2),C=q(90+w/2+(360-w)*c/100);
+ return[`<circle cx="180" cy="125" r="98" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`+arcS(O,90-w/2,w,26,'var(--per)',.5)+ang(C,A,B,38,COL.a)+ln(O,A,'var(--per)',2)+ln(O,B,'var(--per)',2)+ln(A,C,COL.b,5)+ln(B,C,COL.a,5)+ln(A,B,COL.c,5)+dot(O,'var(--per)',5)+tx(out(C,O,15),'C','var(--ink)',17,700)+tx(out(A,O,15),'A','var(--ink)',17,700)+tx(out(B,O,15),'B','var(--ink)',17,700),`∠C = ${w} : 2 = ${w/2}°${L(' при любом положении C.',', C нүктесі қайда тұрса да.')}${w==180?L(' AB стала диаметром, угол прямой.',' AB диаметр болды, бұрыш тік.'):''}`]}},
+{t:'Подобие и площадь',p:'Увеличьте треугольник в k раз и сосчитайте маленькие.',c:[['k','Коэффициент k',1,6,1,3]],d:({k})=>{const m=p=>[60+p[0]*40,226-p[1]*36],G=(i,j)=>m([i+j*.3,j]);let o='';for(let j=0;j<k;j++)for(let i=0;i<k-j;i++){o+=poly([G(i,j),G(i+1,j),G(i,j+1)],i+j==0?'var(--a)':'var(--b)','stroke="var(--soft)" stroke-width="3"');if(i<k-j-1)o+=poly([G(i+1,j),G(i+1,j+1),G(i,j+1)],'var(--bis)','stroke="var(--soft)" stroke-width="3"')}
+ return[o,k==1?L('Исходный треугольник: k = 1.','Бастапқы үшбұрыш: k = 1.'):L(`Стороны больше в ${k} раз${k>1&&k<5?'а':''}, а площадь в ${k}² = ${k*k} раз${[2,3,4].includes(k*k%10)&&(k*k<10||k*k>20)?'а':''}.`,`Қабырғалар ${k} есе, ал аудан ${k}² = ${k*k} есе үлкен.`)]}}];
+const EXK=[['Бұрыштар қосындысы 180°','Үш бұрышты қиып алып, бір-біріне жанастырыңыз.',['Бұрыштарды көшіру','Үшбұрыш пішіні']],['Пифагор теоремасы және оның көршілері','Қабырғаларына квадраттар салынған. C бұрышын өзгертіңіз.',['C бұрышы']],['Үшбұрыш теңсіздігі','c = 10 қабырғасы берілген. Қалған екеуін түйісетіндей етіп таңдаңыз.',['a қабырғасы','b қабырғасы']],['Төбені жылжытқандағы аудан','C төбесі табанға параллель түзу бойымен жылжиды.',['C төбесінің орны']],['Іштей сызылған бұрыш','C нүктесі AB хордасының үстіндегі доға бойымен қозғалады.',['C нүктесінің орны','AB доғасы, градус']],['Ұқсастық және аудан','Үшбұрышты k есе үлкейтіп, кішкентайларын санаңыз.',['k коэффициенті']]];
+$('ex').innerHTML=EX.map((e,i)=>`<article><h3 data-kk="${EXK[i][0]}">${e.t}</h3><p data-kk="${EXK[i][1]}">${e.p}</p><div id="x${i}"></div><p class="msg" id="m${i}"></p><div class="c">${e.c.map((c,j)=>`<label for="r${i}${c[0]}"><span data-kk="${EXK[i][2][j]}">${c[1]}</span><input type="range" id="r${i}${c[0]}" data-i="${i}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${c[5]}"></label>`).join('')}</div></article>`).join('');
+const drawEx=i=>{const v={};EX[i].c.forEach(c=>v[c[0]]=+$('r'+i+c[0]).value);const[o,m]=EX[i].d(v);$('x'+i).innerHTML=svg(360,250,o,L(EX[i].t,EXK[i][0]));$('m'+i).textContent=m};
+$('ex').oninput=e=>{S.ex[e.target.id]=e.target.value;drawEx(+e.target.dataset.i);save()};
+
+/* ---------- задачи ---------- */
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sA=(A,B)=>[sin(A*R)*10,sin(B*R)*10,sin((A+B)*R)*10];
+const T=[
+[7,'Сумма углов',I=>{const A=I(25,80),B=I(25,80),x=180-A-B;return{q:L(`В треугольнике ABC ∠A = ${A}°, ∠B = ${B}°. Найдите ∠C.`,`ABC үшбұрышында ∠A = ${A}°, ∠B = ${B}°. ∠C бұрышын табыңыз.`),x,e:'°',s:`∠C = 180° − ${A}° − ${B}° = ${x}°.`,g:sA(A,B),l:{A:A+'°',B:B+'°',C:'?'}}}],
+[7,'Углы равнобедренного',I=>{const C=2*I(12,65),x=(180-C)/2;return{q:L(`В треугольнике ABC стороны AC и BC равны, ∠C = ${C}°. Найдите ∠A.`,`ABC үшбұрышында AC және BC қабырғалары тең, ∠C = ${C}°. ∠A бұрышын табыңыз.`),x,e:'°',s:L(`Углы при основании равны: ∠A = (180° − ${C}°) : 2 = ${x}°.`,`Табанындағы бұрыштар тең: ∠A = (180° − ${C}°) : 2 = ${x}°.`),g:sA(x,x),l:{C:C+'°',A:'?'}}}],
+[7,'Внешний угол',I=>{const A=I(25,75),x=I(25,75);return{q:L(`Внешний угол при вершине C треугольника ABC равен ${A+x}°, ∠A = ${A}°. Найдите ∠B.`,`ABC үшбұрышының C төбесіндегі сыртқы бұрышы ${A+x}°, ал ∠A = ${A}°. ∠B бұрышын табыңыз.`),x,e:'°',s:L(`Внешний угол равен сумме двух внутренних, не смежных с ним: ∠B = ${A+x}° − ${A}° = ${x}°.`,`Сыртқы бұрыш өзімен сыбайлас емес екі ішкі бұрыштың қосындысына тең: ∠B = ${A+x}° − ${A}° = ${x}°.`),g:sA(A,x),l:{A:A+'°',B:'?'}}}],
+[7,'Периметр равнобедренного',I=>{const b=I(6,18),x=I(4,2*b-4);return{q:L(`Периметр равнобедренного треугольника равен ${2*b+x} см, боковая сторона равна ${b} см. Найдите основание.`,`Тең бүйірлі үшбұрыштың периметрі ${2*b+x} см, бүйір қабырғасы ${b} см. Табанын табыңыз.`),x,e:' см',s:`${2*b+x} − 2 · ${b} = ${x} см.`,g:[b,b,x],l:{a:b,b:b,c:'?'}}}],
+[7,'Неравенство треугольника',I=>{const s=I(2,7),l=2*s+I(1,6),x=2*l+s;return{q:L(`Две стороны равнобедренного треугольника равны ${s} см и ${l} см. Найдите его периметр.`,`Тең бүйірлі үшбұрыштың екі қабырғасы ${s} см және ${l} см. Периметрін табыңыз.`),x,e:' см',s:L(`Сторона ${s} см не может быть боковой: ${s} + ${s} < ${l}. Значит, боковые по ${l} см, P = 2 · ${l} + ${s} = ${x} см.`,`${s} см қабырға бүйір қабырға бола алмайды: ${s} + ${s} < ${l}. Демек, бүйір қабырғалардың әрқайсысы ${l} см, P = 2 · ${l} + ${s} = ${x} см.`),g:[l,l,s],l:{c:s}}}],
+[7,'Катет против угла 30°',I=>{const x=I(3,20);return{q:L(`В прямоугольном треугольнике ABC ∠C = 90°, ∠A = 30°, гипотенуза AB = ${2*x} см. Найдите катет BC.`,`Тікбұрышты ABC үшбұрышында ∠C = 90°, ∠A = 30°, гипотенуза AB = ${2*x} см. BC катетін табыңыз.`),x,e:' см',s:L(`Катет против угла 30° равен половине гипотенузы: ${2*x} : 2 = ${x} см.`,`30° бұрышқа қарсы жатқан катет гипотенузаның жартысына тең: ${2*x} : 2 = ${x} см.`),g:[1,q3,2],l:{A:'30°',c:2*x,a:'?',C:' '}}}],
+[8,'Теорема Пифагора: гипотенуза',I=>{const[a,b,c]=[[3,4,5],[5,12,13],[8,15,17]][I(0,2)],k=I(1,3);return{q:L(`Катеты прямоугольного треугольника равны ${a*k} см и ${b*k} см. Найдите гипотенузу.`,`Тікбұрышты үшбұрыштың катеттері ${a*k} см және ${b*k} см. Гипотенузасын табыңыз.`),x:c*k,e:' см',s:L(`${a*k}² + ${b*k}² = ${(c*k)**2}, гипотенуза равна ${c*k} см.`,`${a*k}² + ${b*k}² = ${(c*k)**2}, гипотенуза ${c*k} см.`),g:[a,b,c],l:{a:a*k,b:b*k,c:'?',C:' '}}}],
+[8,'Теорема Пифагора: катет',I=>{const[a,b,c]=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]][I(0,3)],k=I(1,3);return{q:L(`Гипотенуза прямоугольного треугольника равна ${c*k} см, один из катетов равен ${b*k} см. Найдите другой катет.`,`Тікбұрышты үшбұрыштың гипотенузасы ${c*k} см, бір катеті ${b*k} см. Екінші катетін табыңыз.`),x:a*k,e:' см',s:L(`${c*k}² − ${b*k}² = ${(a*k)**2}, катет равен ${a*k} см.`,`${c*k}² − ${b*k}² = ${(a*k)**2}, катет ${a*k} см.`),g:[a,b,c],l:{a:'?',b:b*k,c:c*k,C:' '}}}],
+[8,'Площадь',I=>{const c=2*I(3,12),h=I(3,15),x=c*h/2;return{q:L(`Сторона треугольника равна ${c} см, высота, проведённая к ней, равна ${h} см. Найдите площадь.`,`Үшбұрыштың қабырғасы ${c} см, оған түсірілген биіктік ${h} см. Үшбұрыштың ауданын табыңыз.`),x,e:' см²',s:`S = ½ · ${c} · ${h} = ${x} см².`,g:[hypot(c*.6,h),hypot(c*.4,h),c],l:{c},h}}],
+[8,'Высота к гипотенузе',I=>{const k=I(1,6)*5,x=12*k/5;return{q:L(`Катеты прямоугольного треугольника равны ${3*k} см и ${4*k} см. Найдите высоту, проведённую к гипотенузе.`,`Тікбұрышты үшбұрыштың катеттері ${3*k} см және ${4*k} см. Гипотенузаға түсірілген биіктікті табыңыз.`),x,e:' см',s:L(`Гипотенуза ${5*k} см. Высота равна ${3*k} · ${4*k} : ${5*k} = ${x} см.`,`Гипотенуза ${5*k} см. Биіктік: ${3*k} · ${4*k} : ${5*k} = ${x} см.`),g:[3,4,5],l:{a:3*k,b:4*k,C:' '},h:'?'}}],
+[8,'Средняя линия',I=>{const a=I(7,14),b=I(7,14),c=I(5,13),P=a+b+c;return{q:L(`Стороны треугольника равны ${a} см, ${b} см и ${c} см. Найдите периметр треугольника, образованного его средними линиями.`,`Үшбұрыштың қабырғалары ${a} см, ${b} см және ${c} см. Орта сызықтарынан құралған үшбұрыштың периметрін табыңыз.`),x:P/2,e:' см',s:L(`Средняя линия вдвое меньше стороны, поэтому периметр равен ${P} : 2 = ${f(P/2)} см.`,`Орта сызық қабырғадан екі есе қысқа, сондықтан периметр: ${P} : 2 = ${f(P/2)} см.`),g:[a,b,c],l:{a,b,c},m:1}}],
+[8,'Подобие',I=>{const k=I(2,5),s=I(3,15);return{q:L(`Треугольники подобны, стороны большего в ${k} раз${k<5?'а':''} длиннее сторон меньшего. Площадь меньшего равна ${s} см². Найдите площадь большего.`,`Екі үшбұрыш ұқсас, үлкенінің қабырғалары кішісінің қабырғаларынан ${k} есе ұзын. Кішісінің ауданы ${s} см². Үлкенінің ауданын табыңыз.`),x:s*k*k,e:' см²',s:L(`Площади относятся как k²: ${s} · ${k}² = ${s*k*k} см².`,`Аудандардың қатынасы k²-қа тең: ${s} · ${k}² = ${s*k*k} см².`),g:[6,7,8],l:{}}}],
+[9,'Теорема косинусов: сторона',I=>{const[b,c,a,A]=[[3,8,7,60],[5,8,7,60],[7,15,13,60],[8,15,13,60],[3,5,7,120],[7,8,13,120],[5,16,19,120]][I(0,6)],k=I(1,3);return{q:L(`В треугольнике ABC AC = ${b*k} см, AB = ${c*k} см, ∠A = ${A}°. Найдите BC.`,`ABC үшбұрышында AC = ${b*k} см, AB = ${c*k} см, ∠A = ${A}°. BC қабырғасын табыңыз.`),x:a*k,e:' см',s:`BC² = ${b*k}² + ${c*k}² − 2 · ${b*k} · ${c*k} · cos ${A}° = ${(a*k)**2}, BC = ${a*k} см.`,g:[a,b,c],l:{a:'?',b:b*k,c:c*k,A:A+'°'}}}],
+[9,'Теорема косинусов: угол',I=>{const[b,c,a,x]=[[3,8,7,60],[5,8,7,60],[7,15,13,60],[3,5,7,120],[7,8,13,120],[5,16,19,120]][I(0,5)],k=I(1,3);return{q:L(`Стороны треугольника ABC: AC = ${b*k} см, AB = ${c*k} см, BC = ${a*k} см. Найдите ∠A.`,`ABC үшбұрышының қабырғалары: AC = ${b*k} см, AB = ${c*k} см, BC = ${a*k} см. ∠A бұрышын табыңыз.`),x,e:'°',s:`cos A = (${b*k}² + ${c*k}² − ${a*k}²) : (2 · ${b*k} · ${c*k}) = ${x==60?'0,5':'−0,5'}, ∠A = ${x}°.`,g:[a,b,c],l:{a:a*k,b:b*k,c:c*k,A:'?'}}}],
+[9,'Теорема синусов',I=>{const x=I(4,25);const A=[30,150][I(0,1)];return{q:L(`В треугольнике ABC BC = ${x} см, ∠A = ${A}°. Найдите радиус описанной окружности.`,`ABC үшбұрышында BC = ${x} см, ∠A = ${A}°. Сырттай сызылған шеңбердің радиусын табыңыз.`),x,e:' см',s:`2R = BC : sin A = ${x} : 0,5 = ${2*x} см, R = ${x} см.`,g:A==30?sA(30,65):sA(150,14),l:{a:x,A:A+'°'}}}],
+[9,'Площадь через синус',I=>{const b=2*I(2,9),c=2*I(3,9),A=[30,150][I(0,1)];return{q:L(`Две стороны треугольника равны ${b} см и ${c} см, угол между ними ${A}°. Найдите площадь.`,`Үшбұрыштың екі қабырғасы ${b} см және ${c} см, олардың арасындағы бұрыш ${A}°. Үшбұрыштың ауданын табыңыз.`),x:b*c/4,e:' см²',s:`S = ½ · ${b} · ${c} · sin ${A}° = ${b*c/4} см².`,g:[sqrt(b*b+c*c-2*b*c*cos(A*R)),b,c],l:{b,c,A:A+'°'}}}],
+[9,'Формула Герона',I=>{const[a,b,c,x]=[[13,14,15,84],[7,15,20,42],[9,10,17,36],[10,17,21,84],[10,13,13,60]][I(0,4)],k=I(1,2),p=(a+b+c)/2*k;return{q:L(`Стороны треугольника равны ${a*k} см, ${b*k} см и ${c*k} см. Найдите площадь.`,`Үшбұрыштың қабырғалары ${a*k} см, ${b*k} см және ${c*k} см. Үшбұрыштың ауданын табыңыз.`),x:x*k*k,e:' см²',s:`p = ${p}. S = √(${p} · ${p-a*k} · ${p-b*k} · ${p-c*k}) = ${x*k*k} см².`,g:[a,b,c],l:{a:a*k,b:b*k,c:c*k}}}],
+[9,'Радиус вписанной окружности',I=>{const[a,b,c,x]=[[13,14,15,84],[7,15,20,42],[9,10,17,36],[10,17,21,84],[6,25,29,60]][I(0,4)],k=I(1,3),p=(a+b+c)/2*k,s=x*k*k;return{q:L(`Стороны треугольника равны ${a*k} см, ${b*k} см и ${c*k} см. Найдите радиус вписанной окружности.`,`Үшбұрыштың қабырғалары ${a*k} см, ${b*k} см және ${c*k} см. Іштей сызылған шеңбердің радиусын табыңыз.`),x:s/p,e:' см',s:L(`S = ${s} см² по формуле Герона, p = ${p} см, r = S : p = ${f(s/p)} см.`,`Герон формуласы бойынша S = ${s} см², p = ${p} см, r = S : p = ${f(s/p)} см.`),g:[a,b,c],l:{a:a*k,b:b*k,c:c*k},i:1}}]];
+const TK=['Бұрыштар қосындысы','Тең бүйірлі үшбұрыш бұрыштары','Сыртқы бұрыш','Тең бүйірлі үшбұрыш периметрі','Үшбұрыш теңсіздігі','30° бұрышқа қарсы катет','Пифагор теоремасы: гипотенуза','Пифагор теоремасы: катет','Аудан','Гипотенузаға түсірілген биіктік','Орта сызық','Ұқсастық','Косинустар теоремасы: қабырға','Косинустар теоремасы: бұрыш','Синустар теоремасы','Синус арқылы аудан','Герон формуласы','Іштей сызылған шеңбер радиусы'];
+const make=(i,seed)=>{const r=rng(seed*7919+i*104729);r();return T[i][2]((a,b)=>a+Math.floor(r()*(b-a+1)))};
+let task;
+const drawTask=()=>{task=make(S.tt,S.ts);$('tname').textContent=L(T[S.tt][1],TK[S.tt]);$('ttext').textContent=task.q;$('tans').value=S.ans;$('tmsg').innerHTML='';
+ $('tfig').innerHTML=pic(task.g,{lab:task.l,h:290,pd:50,extra:(p,W)=>{let o='';if(task.h){const F=foot(p[2],p[0],p[1]);o+=ln(p[2],F,'var(--med)',3)+tx([F[0]+22,F[1]+(p[2][1]-F[1])*.45],task.h,'var(--med)',17,700)}
+ if(task.m)o+=poly([mid(p[0],p[1]),mid(p[1],p[2]),mid(p[0],p[2])],'var(--med)','fill-opacity=".25" stroke="var(--med)" stroke-width="3"');
+ if(task.i){const t=info(p);o+=`<circle cx="${t.I[0]}" cy="${t.I[1]}" r="${t.r}" fill="none" stroke="var(--bis)" stroke-width="3"/>`}return o}});
+ KEYS.forEach((k,i)=>$('s'+(i+1)).textContent=[S.ok,S.run,S.best][i]);$('lev').innerHTML=[7,8,9].map(g=>`<button data-g="${g}" aria-pressed="${g==S.lev}">${L(`${g} класс`,`${g}-сынып`)}</button>`).join('')};
+const next=()=>{const o=T.map((t,i)=>i).filter(i=>T[i][0]==S.lev&&i!=S.tt);S.tt=o[Math.floor(Math.random()*o.length)];S.ts=Math.floor(Math.random()*1e5);S.ans='';S.done=false;drawTask();save()};
+$('lev').onclick=e=>{const b=e.target.closest('button');if(b){S.lev=+b.dataset.g;next()}};
+$('tans').oninput=e=>{S.ans=e.target.value;save()};
+$('tform').onsubmit=e=>{e.preventDefault();const v=num($('tans').value.replace(/[°\sа-я²]+$/i,''));
+ if(isNaN(v)){$('tmsg').textContent=L('Введите число, например 12 или 4,5.','Сан енгізіңіз, мысалы 12 немесе 4,5.');return}
+ if(abs(v-task.x)<.011){$('tmsg').innerHTML=`<b class="g">${L('Верно!','Дұрыс!')}</b> ${task.s}`;if(!S.done){S.ok++;S.run++;S.best=max(S.best,S.run)}S.done=true}
+ else{$('tmsg').innerHTML=S.done?L(`<b class="n">Неверно.</b> Сверьтесь с решением.`,`<b class="n">Қате.</b> Шешуімен салыстырыңыз.`):L(`<b class="n">Пока неверно.</b> Проверьте вычисления и попробуйте ещё раз.`,`<b class="n">Әзірге қате.</b> Есептеуді тексеріп, қайта көріңіз.`);if(!S.done)S.run=0}
+ $('s1').textContent=S.ok;$('s2').textContent=S.run;$('s3').textContent=S.best;save()};
+$('tsol').onclick=()=>{if(!S.done)S.run=0;S.done=true;$('s2').textContent=S.run;$('tmsg').textContent=task.s;save()};
+$('tnext').onclick=next;
+
+/* ---------- контрольная ---------- */
+$('tops').innerHTML=[7,8,9].map(g=>`<fieldset><legend data-kk="${g}-сынып">${g} класс</legend>${T.map((t,i)=>t[0]==g?`<label class="ck" for="t${i}"><input type="checkbox" id="t${i}" data-i="${i}"><span data-kk="${TK[i]}">${t[1]}</span></label>`:'').join('')}</fieldset>`).join('');
+$('wv').innerHTML=[1,2,3,4,6,8].map(n=>`<option>${n}</option>`).join('');$('wn').innerHTML=[3,4,5,6,8,10].map(n=>`<option>${n}</option>`).join('');
+let W=[];
+const build=()=>{const tp=[...S.tops].sort((a,b)=>a-b);W=[];if(tp.length){const idx=Array.from({length:S.wn},(_,j)=>[tp[j%tp.length],j]).sort((a,b)=>a[0]-b[0]);const seen={};
+ for(let v=0;v<S.wv;v++)W.push(idx.map(([i,j])=>{let n=0,t;do t=make(i,S.ws*1000+v*50+j+n*400);while((seen[t.q])&&++n<60);seen[t.q]=1;return t}))}
+ $('sheets').innerHTML=W.length?W.map((l,v)=>`<div class="sheet"><h3>${L(`Вариант ${v+1}`,`${v+1}-нұсқа`)}</h3><ol>${l.map(t=>`<li>${t.q}</li>`).join('')}</ol>${S.wa?`<p class="ans"><b>${L('Ответы','Жауаптары')}:</b> ${l.map((t,i)=>`${i+1}) ${f(t.x)}${t.e}`).join('; ')}</p>`:''}</div>`).join(''):`<p class="big">${L('Отметьте хотя бы одну тему.','Кемінде бір тақырыпты белгілеңіз.')}</p>`;$('wmsg').textContent=''};
+const ub=()=>{build();save()};
+$('tops').onchange=e=>{const i=+e.target.dataset.i;S.tops=S.tops.filter(x=>x!=i);if(e.target.checked)S.tops.push(i);ub()};
+$('wv').onchange=e=>{S.wv=+e.target.value;ub()};$('wn').onchange=e=>{S.wn=+e.target.value;ub()};$('wa').onchange=e=>{S.wa=e.target.checked;ub()};
+$('wnew').onclick=()=>{S.ws=Math.floor(Math.random()*1e4);ub()};
+const ansLine=l=>l.map((t,i)=>`${i+1}) ${f(t.x)}${t.e}`).join('; ');
+$('wcopy').onclick=async()=>{const s=W.map((l,v)=>L(`Вариант ${v+1}`,`${v+1}-нұсқа`)+'\n'+l.map((t,i)=>`${i+1}. ${t.q}`).join('\n')).join('\n\n')+(S.wa?L('\n\nОтветы\n','\n\nЖауаптары\n')+W.map((l,v)=>L(`Вариант ${v+1}`,`${v+1}-нұсқа`)+`: ${ansLine(l)}`).join('\n'):'');
+ try{await navigator.clipboard.writeText(s);$('wmsg').textContent=L('Скопировано. Вставьте текст в любой документ.','Көшірілді. Мәтінді кез келген құжатқа қойыңыз.')}catch{$('wmsg').textContent=L('Браузер не разрешил копирование. Выделите текст вариантов вручную.','Браузер көшіруге рұқсат бермеді. Нұсқалар мәтінін қолмен белгілеңіз.')}};
+/* минимальный docx: zip без сжатия */
+const crc=b=>{let c=-1;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return~c>>>0};
+const zip=fs=>{const E=new TextEncoder,ps=[],cd=[];let off=0;const rec=(sig,v)=>{const b=new Uint8Array(v.reduce((s,x)=>s+x[1],4)),d=new DataView(b.buffer);d.setUint32(0,sig,true);let o=4;for(const[n,l]of v){l==2?d.setUint16(o,n,true):d.setUint32(o,n,true);o+=l}return b};
+ for(const[n,t]of fs){const N=E.encode(n),B=E.encode(t),c=crc(B),m=[[20,2],[2048,2],[0,2],[0,2],[33,2],[c,4],[B.length,4],[B.length,4],[N.length,2],[0,2]];const h=rec(0x04034b50,m);ps.push(h,N,B);cd.push(rec(0x02014b50,[[20,2],...m,[0,2],[0,2],[0,2],[0,4],[off,4]]),N);off+=h.length+N.length+B.length}
+ const cl=cd.reduce((s,x)=>s+x.length,0);return new Blob([...ps,...cd,rec(0x06054b50,[[0,2],[0,2],[fs.length,2],[fs.length,2],[cl,4],[off,4],[0,2]])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})};
+const docx=()=>{const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),P=(s,z=24,b='',br='')=>`<w:p><w:pPr>${br&&'<w:pageBreakBefore/>'}<w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${b&&'<w:b/>'}<w:sz w:val="${z}"/></w:rPr><w:t xml:space="preserve">${esc(s)}</w:t></w:r></w:p>`;
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';let b=W.map((l,v)=>P(L(`Контрольная работа. Вариант ${v+1}`,`Бақылау жұмысы. ${v+1}-нұсқа`),32,1,v?1:'')+P(L('Фамилия, имя ______________________   Класс ______   Дата __________','Аты-жөні ______________________   Сынып ______   Күні __________'))+l.map((t,i)=>P(`${i+1}. ${t.q}`)).join('')).join('');
+ if(S.wa)b+=P(L('Ответы для учителя','Мұғалімге арналған жауаптар'),32,1,1)+W.map((l,v)=>P(L(`Вариант ${v+1}`,`${v+1}-нұсқа`)+`: ${ansLine(l)}`)).join('');
+ return zip([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',X+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`]])};
+const LIGHT={a:'#d62a1e',b:'#1746c7',ink:'#15151a',paper:'#ffffff',hero:'#ffffff',grid:'#e6e3da',med:'#7a2fc0',bis:'#b85300',per:'#007582',nin:'#a3216f',mute:'#5a5850',soft:'#f3f1ea'};
+const png=()=>new Promise((ok,no)=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${bw*2}" height="${bh*2}" viewBox="0 0 ${bw} ${bh}" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>${shape()[0]}</svg>`.replace(/var\(--(\w+)\)/g,(_,k)=>LIGHT[k]);const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=bw*2;c.height=bh*2;c.getContext('2d').drawImage(i,0,0);c.toBlob(b=>b?ok(b):no(Error('png')))};i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+Promise.resolve(self.claude?.use?.('downloads')).then(d=>{if(!d)return;$('png').hidden=$('wdoc').hidden=false;
+ $('png').onclick=async()=>{try{await d.save({filename:'treugolnik.png',data:await png()})}catch{$('note').textContent=L('Чертёж не сохранён.','Сызба сақталмады.')}};
+ $('wdoc').onclick=async()=>{if(!W.length)return;try{await d.save({filename:L('kontrolnaya-treugolniki.docx','bakylau-ushburyshtar.docx'),data:docx()});$('wmsg').textContent=L('Файл Word готов.','Word файлы дайын.')}catch{$('wmsg').textContent=L('Файл не сохранён. Можно скопировать текст.','Файл сақталмады. Мәтінді көшіруге болады.')}}}).catch(()=>{});
+
+/* ---------- справочник ---------- */
+const va=V('a'),vb=V('b'),vc=V('c'),vA=V('A'),vB=V('B'),vC=V('C'),G=[6,7,8],RT=[3,4,5];
+const cev=(k,c)=>p=>{const[A,B,C]=p,b=D(A,C),a=D(B,C),e=k=='m'?mid(A,B):k=='h'?foot(C,A,B):[0,1].map(i=>(a*A[i]+b*B[i])/(a+b));return ln(C,e,c,5)+(k=='h'?ang(e,C,B,20,c,.5):'')};
+const REF=[
+['Равенство','Первый признак равенства','Две стороны и угол между ними',`${vb}, ${vc}, ∠${vA}`,7,G,['b','c','A']],
+['Равенство','Второй признак равенства','Сторона и два прилежащих к ней угла',`${vc}, ∠${vA}, ∠${vB}`,7,G,['c','A','B']],
+['Равенство','Третий признак равенства','Три стороны',`${va}, ${vb}, ${vc}`,7,G,['a','b','c']],
+['Равенство','Прямоугольные треугольники','Равны, если равны гипотенуза и катет, гипотенуза и острый угол, два катета или катет и острый угол',`${vc}, ${va}`,7,RT,['a','c','C']],
+['Подобие','Подобие по двум углам','Двух равных углов достаточно',`∠${vA} = ∠A₁, ∠${vB} = ∠B₁`,8,G,['A','B']],
+['Подобие','Подобие по двум сторонам и углу','Две стороны пропорциональны, углы между ними равны',`${fr(vb,'b₁')} = ${fr(vc,'c₁')}, ∠${vA} = ∠A₁`,8,G,['b','c','A']],
+['Подобие','Подобие по трём сторонам','Отношение площадей равно k²',`${fr(va,'a₁')} = ${fr(vb,'b₁')} = ${fr(vc,'c₁')} = k`,8,G,['a','b','c']],
+['Линии','Медиана','Соединяет вершину с серединой стороны. Медианы делятся точкой пересечения 2 : 1 от вершины',`m = ½${rt(`2${va}² + 2${vb}² − ${vc}²`)}`,7,G,[],cev('m','var(--med)')],
+['Линии','Биссектриса','Делит сторону на отрезки, пропорциональные прилежащим сторонам',`${fr('x','y')} = ${fr(vb,va)}`,8,[4,7,8],[],cev('b','var(--bis)')],
+['Линии','Высота','Перпендикуляр из вершины к прямой, содержащей сторону',`h = ${fr('2S',vc)}`,7,G,['c'],cev('h','var(--ink)')],
+['Линии','Средняя линия','Параллельна третьей стороне и вдвое её короче',`m = ½${vc}`,8,G,['c'],p=>ln(mid(p[0],p[2]),mid(p[1],p[2]),'var(--med)',5)],
+['Площадь','Через высоту','Половина произведения стороны на высоту к ней',`S = ½${vc}h`,8,G,['c'],cev('h','var(--ink)')],
+['Площадь','Через две стороны и угол','Угол берут между этими сторонами',`S = ½${vb}${vc} sin ${vA}`,9,G,['b','c','A']],
+['Площадь','Формула Герона','p обозначает половину периметра',`S = ${rt(`p(p − ${va})(p − ${vb})(p − ${vc})`)}`,8,G,['a','b','c']],
+['Площадь','Через радиусы','r вписанной, R описанной окружности',`S = pr = ${fr(va+vb+vc,'4R')}`,9,G,['a','b','c'],p=>{const t=info(p);return`<circle cx="${t.I[0]}" cy="${t.I[1]}" r="${t.r}" fill="none" stroke="var(--bis)" stroke-width="4"/>`}],
+['Теоремы','Сумма углов','Внешний угол равен сумме двух внутренних, не смежных с ним',`∠${vA} + ∠${vB} + ∠${vC} = 180°`,7,G,['A','B','C']],
+['Теоремы','Теорема Пифагора','Верно и обратное: если равенство выполнено, угол C прямой',`${va}² + ${vb}² = ${vc}²`,8,RT,['a','b','c','C']],
+['Теоремы','Синус, косинус, тангенс','Определены для острого угла прямоугольного треугольника',`sin ${vA} = ${fr(va,vc)}, cos ${vA} = ${fr(vb,vc)}, tg ${vA} = ${fr(va,vb)}`,8,RT,['a','b','c','A']],
+['Теоремы','Теорема синусов','Стороны пропорциональны синусам противолежащих углов',`${fr(va,`sin ${vA}`)} = ${fr(vb,`sin ${vB}`)} = ${fr(vc,`sin ${vC}`)} = 2R`,9,G,['a','b','c','A','B','C']],
+['Теоремы','Теорема косинусов','При угле 90° превращается в теорему Пифагора',`${va}² = ${vb}² + ${vc}² − 2${vb}${vc} cos ${vA}`,9,G,['a','b','c','A']]];
+const REFK=[['Теңдіктің бірінші белгісі','Екі қабырға және олардың арасындағы бұрыш'],['Теңдіктің екінші белгісі','Қабырға және оған іргелес екі бұрыш'],['Теңдіктің үшінші белгісі','Үш қабырға'],['Тікбұрышты үшбұрыштар','Гипотенуза мен катет, гипотенуза мен сүйір бұрыш, екі катет немесе катет пен сүйір бұрыш тең болса, үшбұрыштар тең'],['Екі бұрышы бойынша ұқсастық','Екі бұрыштың теңдігі жеткілікті'],['Екі қабырғасы мен бұрышы бойынша ұқсастық','Екі қабырға пропорционал, олардың арасындағы бұрыштар тең'],['Үш қабырғасы бойынша ұқсастық','Аудандардың қатынасы k²-қа тең'],['Медиана','Төбені қарсы қабырғаның ортасымен қосады. Медианалар қиылысу нүктесінде төбесінен бастап 2 : 1 қатынасында бөлінеді'],['Биссектриса','Қабырғаны іргелес қабырғаларға пропорционал кесінділерге бөледі'],['Биіктік','Төбеден қарсы қабырға жатқан түзуге түсірілген перпендикуляр'],['Орта сызық','Үшінші қабырғаға параллель және одан екі есе қысқа'],['Биіктік арқылы','Қабырға мен оған түсірілген биіктік көбейтіндісінің жартысы'],['Екі қабырға мен бұрыш арқылы','Бұрыш осы қабырғалардың арасынан алынады'],['Герон формуласы','p әрпі периметрдің жартысын білдіреді'],['Радиустар арқылы','r іштей, R сырттай сызылған шеңбердің радиусы'],['Бұрыштар қосындысы','Сыртқы бұрыш өзімен сыбайлас емес екі ішкі бұрыштың қосындысына тең'],['Пифагор теоремасы','Керісінше де дұрыс: теңдік орындалса, C бұрышы тік'],['Синус, косинус, тангенс','Тікбұрышты үшбұрыштың сүйір бұрышы үшін анықталған'],['Синустар теоремасы','Қабырғалар қарсы жатқан бұрыштардың синустарына пропорционал'],['Косинустар теоремасы','Бұрыш 90° болғанда Пифагор теоремасына айналады']],GK={'Равенство':'Теңдік','Подобие':'Ұқсастық','Линии':'Сызықтар','Площадь':'Аудан','Теоремы':'Теоремалар'};
+REF.forEach((x,i)=>x.k=REFK[i]);
+const drawRef=()=>{const q=$('q').value.trim().toLowerCase().replace(/ё/g,'е').slice(0,60),gs=['',...new Set(REF.map(r=>r[0]))];$('grp').innerHTML=gs.map(g=>`<button data-g="${g}" aria-pressed="${g==S.grp}">${g?L(g,GK[g]):L('Все','Бәрі')}</button>`).join('');
+ const l=REF.filter(r=>(!S.grp||r[0]==S.grp)&&(!q||q.split(/\s+/).every(w=>(r[0]+' '+r[1]+' '+r[2]+' '+GK[r[0]]+' '+r.k.join(' ')).toLowerCase().replace(/ё/g,'е').includes(w.length>4?w.slice(0,-1):w))));
+ $('ref').innerHTML=l.map(r=>`<article>${pic(r[5],{hl:r[6],w:230,h:160,pd:30,extra:r[7]&&((p)=>r[7](p)),fill:'var(--soft)',v:true})}<h3>${L(r[1],r.k[0])}</h3><div class="f">${r[3]}</div><p>${L(r[2],r.k[1])}.</p><small>${L(`${r[4]} класс`,`${r[4]}-сынып`)}</small></article>`).join('')||`<p>${L('Ничего не нашлось. Попробуйте другое слово или нажмите «Все».','Ештеңе табылмады. Басқа сөзді байқап көріңіз немесе «Бәрі» батырмасын басыңыз.')}</p>`};
+$('q').oninput=()=>{S.q=$('q').value;drawRef();save()};$('grp').onclick=e=>{const b=e.target.closest('button');if(b){S.grp=b.dataset.g;drawRef();save()}};
+
+/* язык: русский текст лежит в разметке, казахский в data-kk (текст), data-kl (aria-label), data-kp (placeholder) */
+const setLang=()=>{const kk=S.lang=='kk';document.documentElement.lang=S.lang;
+ for(const[d,get,set]of[['kk',e=>e.textContent,(e,v)=>e.textContent=v],['kl',e=>e.getAttribute('aria-label'),(e,v)=>e.setAttribute('aria-label',v)],['kp',e=>e.placeholder,(e,v)=>e.placeholder=v]])document.querySelectorAll(`[data-${d}]`).forEach(e=>{const r='r'+d;e.dataset[r]??=get(e);set(e,kk?e.dataset[d]:e.dataset[r])});
+ for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.l==S.lang)};
+const render=()=>{setLang();draw();drawModes();EX.forEach((e,i)=>drawEx(i));drawTask();build();drawRef()};
+$('lang').onclick=e=>{const b=e.target.closest('button');if(b){S.lang=b.dataset.l;render();save()}};
+
+/* запуск */
+const start=d=>{let o=d&&d.p?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o&&Array.isArray(o.p))Object.assign(S,o);if(location.hash=='')scrollTo(0,0);
+ LINES.forEach(l=>$('l-'+l[0]).checked=!!S.on[l[0]]);$('snap').checked=S.snap;$('q').value=S.q||'';
+ T.forEach((t,i)=>$('t'+i).checked=S.tops.includes(i));$('wv').value=S.wv;$('wn').value=S.wn;$('wa').checked=S.wa;
+ for(const k in S.ex)if($(k))$(k).value=S.ex[k];
+ render()};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S);
+start(hot?.data);hot?.ready?.(d=>{if(d&&d.p)start(d)});
+const ro=new ResizeObserver(()=>draw());ro.observe($('board'));
+}
+</script></body></html>
